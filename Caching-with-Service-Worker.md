@@ -144,7 +144,7 @@ if ('function' === typeof importScripts) {
   }
   
 ````
-__5. Update package.json to add build step for Service Worker__
+__5. Update package.json to add build step and clean-up for Service Worker__
 
 ````
  "scripts": {
