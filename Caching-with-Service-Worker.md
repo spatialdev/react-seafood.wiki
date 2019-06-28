@@ -144,4 +144,15 @@ if ('function' === typeof importScripts) {
   }
   
 ````
+__5. Update package.json to add build step for Service Worker__
 
+````
+ "scripts": {
+    "start": "react-scripts start",
+    "build-sw": "node ./src/sw-build.js", // <!--- ADDED THIS - BUILD THE CUSTOM SERVICE WORKER
+    "clean-cra-sw": "rm -f build/precache-manifest.*.js && rm -f build/service-worker.js", <!-- ADDED THIS - CLEAN UP
+    "build": "react-scripts build && npm run build-sw && npm run clean-cra-sw", <!--- UPDATED THIS - ADD BUILD STEP
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+````
