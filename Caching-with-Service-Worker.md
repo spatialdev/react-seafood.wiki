@@ -2,7 +2,7 @@ Below are dev notes for creating a custom Service Worker template for caching Se
 
 __1. Register the Service Worker__
 
-src/index.js calls registerServiceWorker()
+src/index.js calls serviceWorker.register();
 
 By default, this is commented out when scaffolding a React app with create-react-app CLI.
 
@@ -46,7 +46,7 @@ __4. Create service worker template file__
 Added src/sw-template.js with the below.  Note, the Workbox cache rules need to be tweaked as needed for SeafoodFest.
 
 ````
-if ('function' === typeof importScripts) {
+  if ('function' === typeof importScripts) {
     importScripts(
       'https://storage.googleapis.com/workbox-cdn/releases/3.5.0/workbox-sw.js'
     );
@@ -54,7 +54,7 @@ if ('function' === typeof importScripts) {
     /* global workbox */
     if (workbox) {
       
-      console.log('Workbox is loaded');
+      console.log('Workbox for SFF is loaded');
   
       /* injection point for manifest files.  */
       workbox.precaching.precacheAndRoute([]);
@@ -64,7 +64,8 @@ if ('function' === typeof importScripts) {
         blacklist: [/^\/_/, /\/[^\/]+\.[^\/]+$/],
       });
       
-      /* Custom cache rules - app images 
+      /* 
+         Custom cache rules - app images 
          Cache all image types.
          Get images from the cache first.  
          Fetch new images every 30 days so they are not stale - image update are NOT frequent. 
@@ -72,7 +73,7 @@ if ('function' === typeof importScripts) {
       workbox.routing.registerRoute(
         /\.(?:png|gif|jpg|jpeg|svg)$/,
         workbox.strategies.cacheFirst({
-          cacheName: 'images',
+          cacheName: 'sf-images',
           plugins: [
             new workbox.expiration.Plugin({
               maxEntries: 60,
@@ -82,28 +83,27 @@ if ('function' === typeof importScripts) {
         })
       );
 
-      /* Custom cache rules - geojson 
+      /* 
+         Custom cache rules - json 
          Cache .geojson files.
          Fetch garagesale.geojson from the network first if possible (as they are updated frequently).
          Fallback to the cached garagesale.geojson if disconnected from the internet.
        */
       workbox.routing.registerRoute(
-        new RegExp('.*\.geojson'),
+        new RegExp('.*\.json'),
         new workbox.strategies.NetworkFirst({
-          cacheName: 'geojson'
+          cacheName: 'sf-json'
         })
       );
-      
-      // TODO: The below is a cache rule for Mapbox base map .png files.
-      // Update to cache Mapbox GL protobuffs instead
-      
-      /* Custom cache rules - map tiles 
-         Cache png map tiles from the external mapbox root url - for only successfull responses.
-       
+
+      /* 
+         Custom cache rules - map tiles 
+         Cache map tiles from the external mapbox root url - for only successfull responses.
+      */ 
       workbox.routing.registerRoute(
-        new RegExp('^https://api.tiles.mapbox.com/v4/mapbox.streets/'),
+        new RegExp('^https://api.mapbox.com/v4/mapbox.mapbox-terrain-v2,mapbox.mapbox-streets-v7,spatialdev.45mt0wo1,spatialdev.00lrg24b/'),
         new workbox.strategies.CacheFirst({
-          cacheName: 'map-tile-cache',
+          cacheName: 'sf-map-tile-cache',
           plugins: [
             new workbox.cacheableResponse.Plugin({
               statuses: [0, 200],
@@ -111,7 +111,7 @@ if ('function' === typeof importScripts) {
           ]
         })
       );
-      */
+      
 
       // Cache the Google Fonts stylesheets with a stale-while-revalidate strategy.
       workbox.routing.registerRoute(
@@ -144,6 +144,7 @@ if ('function' === typeof importScripts) {
   }
   
 ````
+
 __5. Update package.json to add build step and clean-up for Service Worker__
 
 ````
